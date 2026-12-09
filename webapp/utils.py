@@ -159,8 +159,17 @@ def is_torchvision_available() -> bool:
 
 
 def get_monitoring_store() -> MonitoringStore:
-    """Return the configured persistent MonitoringStore instance."""
-    return MonitoringStore()
+    """Return a session-scoped MonitoringStore so visitors cannot share records."""
+    try:
+        import streamlit as st
+        if "monitoring_store" not in st.session_state:
+            import tempfile
+            session_dir = Path(tempfile.mkdtemp(prefix="cracksense_session_"))
+            st.session_state["monitoring_store"] = MonitoringStore(session_dir)
+            st.session_state["monitoring_store_dir"] = session_dir
+        return st.session_state["monitoring_store"]
+    except Exception:
+        return MonitoringStore()
 
 
 def run_classification_and_gradcam(
