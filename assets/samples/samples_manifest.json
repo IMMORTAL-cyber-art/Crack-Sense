@@ -1,0 +1,70 @@
+{
+  "samples": [
+    {
+      "id": "sdnet_wall_cracked_01",
+      "filename": "sdnet_wall_cracked_01.jpg",
+      "display_name": "Concrete Wall \u2014 Cracked (sdnet_wall_cracked_01.jpg)",
+      "source_dataset": "SDNET2018",
+      "source_member": "W/CW/7069-101.jpg",
+      "structure_note": "Concrete Wall (SDNET2018 \u2014 non-dam benchmark)",
+      "is_dam_image": false,
+      "verified_label": "Positive",
+      "verified_class": "Cracked"
+    },
+    {
+      "id": "sdnet_wall_uncracked_01",
+      "filename": "sdnet_wall_uncracked_01.jpg",
+      "display_name": "Concrete Wall \u2014 Non-cracked (sdnet_wall_uncracked_01.jpg)",
+      "source_dataset": "SDNET2018",
+      "source_member": "W/UW/7069-1.jpg",
+      "structure_note": "Concrete Wall (SDNET2018 \u2014 non-dam benchmark)",
+      "is_dam_image": false,
+      "verified_label": "Negative",
+      "verified_class": "Non-cracked"
+    },
+    {
+      "id": "sdnet_deck_cracked_01",
+      "filename": "sdnet_deck_cracked_01.jpg",
+      "display_name": "Concrete Bridge Deck \u2014 Cracked (sdnet_deck_cracked_01.jpg)",
+      "source_dataset": "SDNET2018",
+      "source_member": "D/CD/7001-115.jpg",
+      "structure_note": "Concrete Bridge Deck (SDNET2018 \u2014 non-dam benchmark)",
+      "is_dam_image": false,
+      "verified_label": "Positive",
+      "verified_class": "Cracked"
+    },
+    {
+      "id": "sdnet_deck_uncracked_01",
+      "filename": "sdnet_deck_uncracked_01.jpg",
+      "display_name": "Concrete Bridge Deck \u2014 Non-cracked (sdnet_deck_uncracked_01.jpg)",
+      "source_dataset": "SDNET2018",
+      "source_member": "D/UD/7001-1.jpg",
+      "structure_note": "Concrete Bridge Deck (SDNET2018 \u2014 non-dam benchmark)",
+      "is_dam_image": false,
+      "verified_label": "Negative",
+      "verified_class": "Non-cracked"
+    },
+    {
+      "id": "sdnet_pavement_cracked_01",
+      "filename": "sdnet_pavement_cracked_01.jpg",
+      "display_name": "Concrete Pavement \u2014 Cracked (sdnet_pavement_cracked_01.jpg)",
+      "source_dataset": "SDNET2018",
+      "source_member": "P/CP/001-100.jpg",
+      "structure_note": "Concrete Pavement (SDNET2018 \u2014 non-dam benchmark)",
+      "is_dam_image": false,
+      "verified_label": "Positive",
+      "verified_class": "Cracked"
+    },
+    {
+      "id": "sdnet_pavement_uncracked_01",
+      "filename": "sdnet_pavement_uncracked_01.jpg",
+      "display_name": "Concrete Pavement \u2014 Non-cracked (sdnet_pavement_uncracked_01.jpg)",
+      "source_dataset": "SDNET2018",
+      "source_member": "P/UP/001-1.jpg",
+      "structure_note": "Concrete Pavement (SDNET2018 \u2014 non-dam benchmark)",
+      "is_dam_image": false,
+      "verified_label": "Negative",
+      "verified_class": "Non-cracked"
+    }
+  ]
+}

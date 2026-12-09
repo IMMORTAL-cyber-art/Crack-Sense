@@ -1,0 +1,153 @@
+{
+  "project": {
+    "name": "Crack Sense",
+    "version": "2.0.0",
+    "description": "AI-powered concrete crack detection, segmentation, measurement, and structural monitoring framework"
+  },
+  "paths": {
+    "models_dir": "models",
+    "datasets_dir": "datasets",
+    "outputs_dir": "outputs",
+    "monitoring_dir": "outputs/monitoring",
+    "reports_dir": "outputs/reports",
+    "benchmarks_dir": "outputs/benchmarks",
+    "unet_checkpoint": "outputs/checkpoints/unet_fresh_concrete_v2_384_best.pth",
+    "unet_baseline_checkpoint": "outputs/checkpoints/unet_fresh_concrete_v1_best.pth"
+  },
+  "segmentation_models": {
+    "candidate": {
+      "model_version": "CrackUNet-v2-384",
+      "checkpoint": "outputs/checkpoints/unet_fresh_concrete_v2_384_best.pth",
+      "role": "Current candidate",
+      "input_size": [384, 384],
+      "best_epoch": 16,
+      "validation_metrics": {
+        "scope": "validation-only; original-image resolution; macro mean over 129 images",
+        "dice": 0.829802,
+        "iou": 0.742961,
+        "precision": 0.861528,
+        "recall": 0.817344
+      },
+      "test_metrics": null
+    },
+    "baseline": {
+      "model_version": "CrackUNet-v1",
+      "checkpoint": "outputs/checkpoints/unet_fresh_concrete_v1_best.pth",
+      "role": "Baseline",
+      "input_size": [256, 256],
+      "best_epoch": 8,
+      "validation_metrics": {
+        "scope": "validation-only; original-image resolution; macro mean over 129 images",
+        "dice": 0.684529,
+        "iou": 0.587090,
+        "precision": 0.705461,
+        "recall": 0.681683
+      },
+      "test_metrics": null
+    }
+  },
+  "classification_benchmark": {
+    "status": "completed",
+    "summary_path": "outputs/classification_benchmark_1000/run_20261206_093619_2e7dec3a/benchmark_summary.json",
+    "selected_model": "mobilenetv2",
+    "selected_model_display_name": "MobileNetV2",
+    "selection_metric": "validation_loss_minimize",
+    "selection_scope": "validation-only",
+    "checkpoint_path": "outputs/classification_benchmark_1000/run_20261206_093619_2e7dec3a/mobilenetv2/mobilenetv2_best.pth",
+    "validation_metrics": {
+      "loss": 0.47089617848396303,
+      "accuracy": 0.7533333333333333,
+      "precision": 0.8653846153846154,
+      "recall": 0.6,
+      "f1_score": 0.7086614173228346,
+      "sample_count": 150
+    }
+  },
+  "image_ingestion": {
+    "supported_extensions": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".bmp",
+      ".tif",
+      ".tiff",
+      ".webp"
+    ],
+    "max_file_size_mb": 50,
+    "max_image_pixels": 64000000,
+    "max_working_side_px": 2048,
+    "modalities": {
+      "Smartphone Photograph": {
+        "validated_for_rgb_model": true,
+        "warning": null
+      },
+      "DSLR / Digital Camera": {
+        "validated_for_rgb_model": true,
+        "warning": null
+      },
+      "Drone / UAV Inspection": {
+        "validated_for_rgb_model": false,
+        "warning": "Drone/UAV imagery varies in altitude, lens distortion, and motion blur. Provide Ground Sample Distance (GSD) calibration for physical measurements and verify fine hairline cracks manually."
+      },
+      "Satellite Imagery": {
+        "validated_for_rgb_model": false,
+        "warning": "LIMITATION: Standard concrete crack models are NOT trained or validated on satellite imagery. Satellite spatial resolution typically cannot resolve individual mm-scale surface cracks."
+      },
+      "Thermal Inspection": {
+        "validated_for_rgb_model": false,
+        "warning": "LIMITATION: Thermal/infrared imagery is NOT validated for RGB-trained concrete crack models. Thermal anomalies reflect temperature gradients, not necessarily surface crack geometry."
+      },
+      "Other / Unspecified": {
+        "validated_for_rgb_model": false,
+        "warning": "Image source modality is unspecified. Verify lighting, scale calibration, and domain suitability before relying on measurements."
+      }
+    }
+  },
+  "unet": {
+    "input_size": [384, 384],
+    "in_channels": 3,
+    "out_channels": 1,
+    "features": [64, 128, 256, 512],
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225],
+    "mask_threshold": 0.5,
+    "min_crack_pixels": 10,
+    "preserve_aspect_ratio": true,
+    "pad_value": 0
+  },
+  "classification": {
+    "input_size": [224, 224],
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225],
+    "preserve_aspect_ratio": false
+  },
+  "monitoring": {
+    "min_orb_good_matches": 12,
+    "min_inlier_ratio": 0.25,
+    "min_ecc_correlation": 0.45,
+    "max_centroid_match_distance_px": 60.0
+  },
+  "maintenance_thresholds": {
+    "calibrated_width_mm": {
+      "low_max": 0.3,
+      "moderate_max": 1.0,
+      "high_max": 2.0
+    },
+    "uncalibrated_area_ratio_percent": {
+      "low_max": 0.5,
+      "moderate_max": 2.0,
+      "high_max": 5.0
+    },
+    "progression_growth_percent": {
+      "stable_max": 5.0,
+      "watch_max": 20.0
+    },
+    "inspection_intervals_days": {
+      "No Crack Detected": 365,
+      "Low / Minor": 180,
+      "Moderate": 90,
+      "High": 30,
+      "Critical / Rapid Progression": 7
+    }
+  }
+}

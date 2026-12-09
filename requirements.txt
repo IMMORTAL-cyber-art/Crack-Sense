@@ -1,0 +1,21 @@
+# =============================================================================
+# CrackSense — Runtime Requirements (Streamlit Community Cloud & Local Web App)
+# =============================================================================
+# Training-only dependencies (albumentations, scikit-learn, tqdm) are in
+# requirements-train.txt to keep public web app builds fast and lightweight.
+# =============================================================================
+
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch>=2.2.0
+torchvision>=0.17.0
+
+numpy>=2.0.0,<3.0.0
+Pillow>=10.3.0
+pandas>=2.2.0
+opencv-python-headless>=4.10.0
+scikit-image>=0.22.0
+requests>=2.31.0
+pypdf>=4.0.0  # test-only: reads generated PDFs in tests/test_professional_inspection_reports.py
+
+streamlit>=1.33.0

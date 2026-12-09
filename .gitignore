@@ -1,0 +1,9 @@
+.venv-gpu/
+datasets/
+outputs/*
+!outputs/checkpoints/
+!outputs/checkpoints/*.pth
+__pycache__/
+*.pyc
+*.log
+.env

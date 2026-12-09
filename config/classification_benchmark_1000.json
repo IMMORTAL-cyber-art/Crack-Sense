@@ -1,0 +1,51 @@
+{
+  "experiment_name": "sdnet2018_balanced_1000_classification_v1",
+  "dataset_pack": "datasets/Crack_Sense_Training_Data_Pack_v1",
+  "manifest": "classification/sdnet2018_balanced_1000_manifest.csv",
+  "splits": {
+    "train": 700,
+    "val": 150,
+    "test": 150
+  },
+  "labels": {
+    "non_crack": 0,
+    "crack": 1
+  },
+  "source_group_column": "source_group_id",
+  "seed": 42,
+  "architectures": [
+    "resnet50",
+    "mobilenetv2",
+    "efficientnet_b0"
+  ],
+  "pretrained_imagenet": true,
+  "input_size": [224, 224],
+  "normalization": {
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225]
+  },
+  "augmentation": "existing_train_only_albumentations_v2_pipeline",
+  "optimizer": {
+    "name": "AdamW",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01
+  },
+  "loss": "CrossEntropyLoss",
+  "scheduler": "CosineAnnealingLR",
+  "epochs": 10,
+  "batch_size": 16,
+  "early_stopping_patience": 3,
+  "selection_metric": "validation_loss_minimize",
+  "test_policy": "held_out_final_evaluation_only_after_checkpoint_selection",
+  "metrics": [
+    "accuracy",
+    "precision",
+    "recall",
+    "f1_score",
+    "confusion_matrix",
+    "inference_ms_per_image",
+    "model_size_mb",
+    "training_time_seconds"
+  ],
+  "output_root": "outputs/classification_benchmark_1000"
+}
