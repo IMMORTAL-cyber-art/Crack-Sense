@@ -97,14 +97,10 @@ def _panel(page, draw, box, title, image, note=""):
         draw.rectangle((ix1, iy1, ix1 + iw, iy1 + ih), fill=PALE)
         page.paste(fitted, (px, py))
     else:
-        draw.rounded_rectangle((ix1, iy1, ix1 + iw, iy1 + ih), radius=8, fill=PALE)
-        placeholder = "Evidence not saved for this inspection"
+        draw.rounded_rectangle((ix1, iy1, ix1 + iw, iy1 + 40), radius=8, fill=PALE)
+        placeholder = "Visualization unavailable for this inspection."
         font = _font(19)
-        rows = _wrap(draw, placeholder, iw - 28, font)
-        py = iy1 + ih // 2 - 12 * len(rows)
-        for row in rows:
-            draw.text((ix1 + 14, py), row, font=font, fill=MUTED)
-            py += 28
+        draw.text((ix1 + 14, iy1 + 8), placeholder, font=font, fill=MUTED)
     if note:
         _text(draw, (x1 + 20, y2 - 38), note, 16, MUTED)
 
