@@ -1,18 +1,23 @@
 ﻿# Storage Management Report
 
-## Current storage
-- Uploaded images and masks saved under MonitoringStore base_dir (outputs/monitoring by default).
-- Generated PDFs saved under REPORT_OUTPUT_DIR (outputs/reports).
-- Inspection records stored in monitoring_db.json.
-- Files persist after refresh/restart on local disk; on Streamlit Cloud disk is ephemeral.
-- Shared single store meant visitors could see same records.
+## Two report-generation modes
 
-## Changes
-- get_monitoring_store now returns a session-scoped MonitoringStore in st.session_state using a per-session temp directory.
-- Each visitor gets isolated inspection records.
-- Temporary files remain in OS temp and are not committed to repo.
-- PDF generation/download preserved.
-- Existing tests pass (main copy).
+### Mode 1 - Generate & Download (No Permanent Saving)
+- PDF generated in memory and offered via download button.
+- No uploaded image, mask, PDF or inspection record is retained on server.
+- Uses session-scoped temp storage only during processing.
 
-## Cleanup
-- Session temp dirs are not auto-deleted on server but are OS-managed; no permanent repo storage.
+### Mode 2 - Save Inspection
+- Explicit Save Inspection persists record in session-scoped MonitoringStore.
+- Saved inspections are isolated per visitor (session store).
+- Owner can download or delete their saved inspections.
+- On free Streamlit Cloud, storage is ephemeral per session; not permanent across restarts.
+
+## Privacy
+- No shared public history.
+- Session-scoped stores prevent cross-visitor access.
+- No uploads committed to GitHub.
+
+## Limitations
+- True authenticated owner-specific persistence requires auth + external DB; not available in free deployment.
+- Current approach uses ephemeral session storage.
