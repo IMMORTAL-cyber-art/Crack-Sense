@@ -198,7 +198,7 @@ def render_visual_inspection_pdf(record, structure=None, evidence=None, sample_w
     if gradcam is not None:
         _panel(page3, d3, (64, y, 1176, 1635), "Grad-CAM visualization", gradcam, "Model attention visualization; not a calibrated confidence map.")
     else:
-        d3.rounded_rectangle((64, y, 1176, 1635), radius=12, fill=PALE, outline=LINE, width=2)
+        d3.rounded_rectangle((64, y, 1176, y + 120), radius=12, fill=PALE, outline=LINE, width=2)
         _text(d3, (86, y + 20), "Grad-CAM unavailable", 22, NAVY, True)
         _paragraph(d3, 86, y + 60, 1060, "Grad-CAM was not generated for this inspection because classifier weights or a compatible model were not available. The report does not invent a Grad-CAM explanation.", 18)
 
