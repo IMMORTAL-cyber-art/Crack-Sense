@@ -79,7 +79,7 @@ def render_reports(palette: dict[str, str], on_navigate) -> None:
     store = get_monitoring_store()
     records = store.list_inspections()
     if not records:
-        st.info("No saved inspections are available for reporting. Save an inspection from Crack Monitoring first.")
+        st.info("No archived inspections yet. You can still generate and download a PDF directly from any completed inspection.")
         if st.button("Open Crack Monitoring", type="primary"):
             on_navigate("Crack Monitoring")
         return
