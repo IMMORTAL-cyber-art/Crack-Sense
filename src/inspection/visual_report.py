@@ -44,7 +44,7 @@ def _font(size: int, bold: bool = False) -> ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def _text(draw, xy, value, size=22, color=INK, bold=False):
+def _text(draw, xy, value, size=25, color=INK, bold=False):
     draw.text(xy, str(value), font=_font(size, bold), fill=color)
 
 
