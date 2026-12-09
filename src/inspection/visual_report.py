@@ -279,4 +279,3 @@ def render_visual_inspection_pdf(record, structure=None, evidence=None, sample_w
     out = BytesIO()
     page1.save(out, format="PDF", save_all=True, append_images=[page2, page3, page4, page5, page6], resolution=160.0, quality=95)
     return out.getvalue()
-PY
