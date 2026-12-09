@@ -29,7 +29,7 @@ def render_upload_and_inspection(palette: dict[str, str], on_navigate) -> None:
         "records modality/lighting metadata, and prepares geometry-preserving inputs for segmentation."
     )
 
-    with st.expander("Upload & Modality Guidelines", expanded=False):
+    with st.expander("Upload & Modality Guidelines", expanded=True):
         st.markdown(
             "- **Recommended for RGB models:** Smartphone, DSLR, or sharp close-range concrete photographs.\n"
             "- **Drone / UAV photos:** Provide Ground Sample Distance (GSD) calibration in **Crack Measurements** before reading physical units.\n"
