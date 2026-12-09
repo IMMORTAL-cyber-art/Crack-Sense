@@ -146,3 +146,46 @@ def render_crack_segmentation(palette: dict[str, str], on_navigate) -> None:
 
     if st.button("Inspect Detailed Measurements", type="primary"):
         on_navigate("Crack Measurements")
+
+    st.markdown("### Generate & Download PDF")
+    if st.button("Generate & Download PDF", key="seg_generate_pdf"):
+        try:
+            from src.inspection.visual_report import render_visual_inspection_pdf
+            seg = st.session_state.get("active_segmentation") or {}
+            meas = seg.get("measurements") or st.session_state.get("active_measurements") or {}
+            record = {
+                "inspection_id": "SEG-" + str(int(__import__("time").time())),
+                "inspection_date": __import__("datetime").datetime.now().isoformat(),
+                "structure_id": "Active Inspection",
+                "inspection_location": "Not recorded",
+                "model_version": seg.get("model_version"),
+                "input_resolution": seg.get("output_size"),
+                "probability_threshold": seg.get("threshold"),
+                "inference_ms": seg.get("inference_ms"),
+                "calibrated": False,
+                "mm_per_pixel": None,
+                "crack_pixel_area": meas.get("crack_pixel_area"),
+                "crack_area_ratio_percent": meas.get("crack_area_ratio_percent"),
+                "crack_length_px": meas.get("crack_length_px"),
+                "avg_crack_width_px": meas.get("avg_crack_width_px"),
+                "max_crack_width_px": meas.get("max_crack_width_px"),
+                "crack_count": meas.get("crack_count"),
+            }
+            evidence = {
+                "original_image": image,
+                "overlay": seg.get("overlay_image"),
+                "binary_mask": seg.get("binary_mask"),
+                "binary_mask_image": seg.get("mask_image"),
+                "probability_visualization": seg.get("confidence_image"),
+                "skeleton_visualization": None,
+                "width_visualization": None,
+            }
+            pdf_bytes = render_visual_inspection_pdf(record, {"name": "Active Inspection"}, evidence)
+            st.session_state["seg_pdf_bytes"] = pdf_bytes
+            st.session_state["seg_pdf_name"] = "inspection_report.pdf"
+            st.success("PDF generated in memory.")
+        except Exception as exc:
+            st.error(f"Could not generate PDF: {exc}")
+    pdf_bytes = st.session_state.get("seg_pdf_bytes")
+    if pdf_bytes:
+        st.download_button("Download PDF report", data=pdf_bytes, file_name=st.session_state.get("seg_pdf_name", "inspection_report.pdf"), mime="application/pdf")
