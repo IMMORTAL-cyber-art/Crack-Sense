@@ -147,24 +147,18 @@ def render_reports(palette: dict[str, str], on_navigate) -> None:
         st.markdown(md_report)
 
     st.markdown("### Generate or reopen PDF")
-    if st.button("Generate and save visual PDF report", type="primary", key="generate_visual_report"):
+    if st.button("Generate & Download Report (no permanent save)", type="primary", key="generate_visual_report"):
         try:
             pdf_bytes = render_visual_inspection_pdf(record, structure, evidence)
-            REPORT_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-            stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            prefix = f"{_safe_filename_part(chosen_id)}_inspection_report_{stamp}"
-            path = REPORT_OUTPUT_DIR / f"{prefix}.pdf"
-            suffix = 1
-            while path.exists():
-                path = REPORT_OUTPUT_DIR / f"{prefix}_{suffix}.pdf"
-                suffix += 1
-            with path.open("xb") as handle:
-                handle.write(pdf_bytes)
-            st.session_state["visual_report_selected_pdf"] = path.name
-            st.session_state["saved_visual_report_pdf"] = path.name
-            st.success(f"Saved report: {path.relative_to(PROJECT_ROOT)}")
+            st.session_state["visual_report_pdf_bytes"] = pdf_bytes
+            st.session_state["visual_report_pdf_name"] = f"{_safe_filename_part(chosen_id)}_inspection_report.pdf"
+            st.success("PDF generated in memory. Use the download button below.")
         except Exception as exc:
             st.error(f"Could not generate the PDF report: {exc}")
+
+    pdf_bytes = st.session_state.get("visual_report_pdf_bytes")
+    if pdf_bytes:
+        st.download_button("Download PDF report", data=pdf_bytes, file_name=st.session_state.get("visual_report_pdf_name","report.pdf"), mime="application/pdf")
 
     saved_pdfs = sorted(REPORT_OUTPUT_DIR.glob("*.pdf"), key=lambda path: path.stat().st_mtime, reverse=True) if REPORT_OUTPUT_DIR.is_dir() else []
     if saved_pdfs:

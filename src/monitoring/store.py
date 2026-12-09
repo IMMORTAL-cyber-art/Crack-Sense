@@ -217,6 +217,25 @@ class MonitoringStore:
         self._write_db(db)
         return record
 
+    def delete_inspection(self, inspection_id: str) -> bool:
+        """Delete an inspection record and its stored files."""
+        db = self._read_db()
+        before = len(db.get("inspections", []))
+        db["inspections"] = [r for r in db.get("inspections", []) if r.get("inspection_id") != inspection_id]
+        if len(db["inspections"]) == before:
+            return False
+        self._write_db(db)
+        import shutil
+        if self.base_dir.is_dir():
+            for sid_dir in self.base_dir.iterdir():
+                target = sid_dir / inspection_id
+                if target.is_dir():
+                    try:
+                        shutil.rmtree(target)
+                    except Exception:
+                        pass
+        return True
+
     def list_inspections(
         self,
         structure_id: str | None = None,
