@@ -152,6 +152,10 @@ def render_reports(palette: dict[str, str], on_navigate) -> None:
     st.markdown("### Generate or reopen PDF")
     if st.button("Generate & Download Report (no permanent save)", type="primary", key="generate_visual_report"):
         try:
+            gc = st.session_state.get("upload_gradcam_overlay") or st.session_state.get("gradcam_overlay")
+            if gc is not None:
+                evidence = dict(evidence)
+                evidence["gradcam"] = gc
             pdf_bytes = render_visual_inspection_pdf(record, structure, evidence)
             st.session_state["visual_report_pdf_bytes"] = pdf_bytes
             st.session_state["visual_report_pdf_name"] = f"{_safe_filename_part(chosen_id)}_inspection_report.pdf"
