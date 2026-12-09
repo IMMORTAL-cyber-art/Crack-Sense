@@ -248,7 +248,7 @@ def render_visual_inspection_pdf(record, structure=None, evidence=None, sample_w
         ("Severity", "Not assigned; no validated severity standard or assessment method is configured."),
     ])
     y += 175
-    d5.rounded_rectangle((64, y, 1176, 1648), radius=12, fill=GOLD, outline=(230, 197, 127), width=2)
+    d5.rounded_rectangle((64, y, 1176, y + 120), radius=12, fill=GOLD, outline=(230, 197, 127), width=2)
     _text(d5, (86, y + 18), "Limitations and human review", 20, NAVY, True)
     limitation = "Surface images do not establish crack depth. Probability colors are uncalibrated model outputs, not confidence or uncertainty. Physical quantities are shown only with valid saved scale calibration. AI evidence requires review by a qualified structural engineer."
     _paragraph(d5, 86, y + 52, 1045, limitation, 17, INK)
