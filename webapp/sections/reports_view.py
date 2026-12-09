@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import base64
+import io
+import json as _json
+import zipfile
 from datetime import datetime
 import json
 from pathlib import Path
@@ -159,6 +162,42 @@ def render_reports(palette: dict[str, str], on_navigate) -> None:
     pdf_bytes = st.session_state.get("visual_report_pdf_bytes")
     if pdf_bytes:
         st.download_button("Download PDF report", data=pdf_bytes, file_name=st.session_state.get("visual_report_pdf_name","report.pdf"), mime="application/pdf")
+
+    st.markdown("### Save Inspection (local archive)")
+    st.caption("Downloads a complete local copy. No permanent cloud history is created.")
+    if st.button("Save Inspection (download ZIP)", key="save_inspection_zip"):
+        try:
+            pdf_data = render_visual_inspection_pdf(record, structure, evidence)
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("report.pdf", pdf_data)
+                zf.writestr("metadata.json", _json.dumps(payload, indent=2, default=str))
+                if evidence.get("original_image") is not None:
+                    from io import BytesIO as B
+                    imgbuf = B()
+                    evidence["original_image"].save(imgbuf, format="PNG")
+                    zf.writestr("original.png", imgbuf.getvalue())
+                if evidence.get("overlay") is not None:
+                    from io import BytesIO as B
+                    imgbuf = B()
+                    evidence["overlay"].save(imgbuf, format="PNG")
+                    zf.writestr("overlay.png", imgbuf.getvalue())
+            buf.seek(0)
+            st.session_state["inspection_zip_bytes"] = buf.getvalue()
+            st.session_state["inspection_zip_name"] = f"{_safe_filename_part(chosen_id)}_inspection.zip"
+            st.success("ZIP archive generated in memory.")
+        except Exception as exc:
+            st.error(f"Could not create ZIP archive: {exc}")
+    zip_bytes = st.session_state.get("inspection_zip_bytes")
+    if zip_bytes:
+        st.download_button("Download inspection ZIP", data=zip_bytes, file_name=st.session_state.get("inspection_zip_name","inspection.zip"), mime="application/zip")
+
+    st.markdown("### Delete session entry")
+    if st.button("Delete this session inspection", key="delete_session_entry"):
+        store.delete_inspection(chosen_id)
+        st.session_state.pop("visual_report_pdf_bytes", None)
+        st.session_state.pop("inspection_zip_bytes", None)
+        st.success("Session inspection reference removed.")
 
     saved_pdfs = sorted(REPORT_OUTPUT_DIR.glob("*.pdf"), key=lambda path: path.stat().st_mtime, reverse=True) if REPORT_OUTPUT_DIR.is_dir() else []
     if saved_pdfs:
