@@ -112,6 +112,7 @@ def _new_page(section, inspection_id, page_num, total_pages=6):
     generated = datetime.now().strftime("%Y-%m-%d %H:%M")
     _text(draw, (MARGIN, 1705), f"Inspection {inspection_id}  |  Generated {generated}", FONT_CAPTION, MUTED)
     _text(draw, (1030, 1705), f"Page {page_num} of {total_pages}", FONT_CAPTION, MUTED)
+    _text(draw, (64, 1725), "PDF_RENDERER_VERSION: REDESIGN_A6A18EF", FONT_CAPTION, MUTED)
     return page, draw
 
 
