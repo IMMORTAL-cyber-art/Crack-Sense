@@ -145,7 +145,16 @@ def render_crack_segmentation(palette: dict[str, str], on_navigate) -> None:
         st.caption("The displayed model probability score is not calibrated uncertainty.")
 
     st.markdown("### Grad-CAM Explainability")
-    gc = st.session_state.get("upload_gradcam_overlay") or st.session_state.get("gradcam_overlay")
+    gc = None
+    cache = st.session_state.get("analysis_cache", {})
+    active_hash = st.session_state.get("active_image_hash")
+    if active_hash:
+        for key, payload in cache.items():
+            if key.startswith(active_hash + "::"):
+                gc = payload.get("gradcam_result", {}).get("heatmap_image")
+                break
+    if gc is None:
+        gc = st.session_state.get("upload_gradcam_overlay") or st.session_state.get("gradcam_overlay")
     if gc is not None:
         st.image(gc, caption="Grad-CAM heatmap (classifier attribution; not a crack mask)", width="stretch")
     else:
