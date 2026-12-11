@@ -29,12 +29,12 @@ GOLD = (255, 248, 231)
 GOLD_LINE = (230, 197, 127)
 
 # Pixel sizes correspond to the target point sizes at the PDF's 160-DPI canvas.
-FONT_TITLE = round(27 * DPI / 72)
-FONT_PAGE = round(20 * DPI / 72)
-FONT_SECTION = round(14 * DPI / 72)
-FONT_BODY = round(11 * DPI / 72)
-FONT_TABLE = round(10 * DPI / 72)
-FONT_CAPTION = round(9 * DPI / 72)
+FONT_TITLE = round(36 * DPI / 72)
+FONT_PAGE = round(26 * DPI / 72)
+FONT_SECTION = round(20 * DPI / 72)
+FONT_BODY = round(16 * DPI / 72)
+FONT_TABLE = round(14 * DPI / 72)
+FONT_CAPTION = round(12 * DPI / 72)
 
 FONT_CANDIDATES = [
     "C:/Windows/Fonts/arial.ttf",
@@ -181,6 +181,7 @@ def _image_card(page, draw, x, y, width, title, image, note="", max_image_height
         message = unavailable or "This visualization was not saved for this inspection."
         message_lines = _wrap(draw, message, width - pad * 2, _font(FONT_TABLE))
         height = 18 + title_height + 12 + len(message_lines) * (FONT_TABLE + 7) + len(note_lines) * (FONT_CAPTION + 6) + 24
+        height = min(height, 120)
         box = (x, y, x + width, y + height)
         draw.rounded_rectangle(box, radius=12, fill=WHITE, outline=LINE, width=2)
         _text(draw, (x + pad, y + 14), title, FONT_TABLE, NAVY, True)
