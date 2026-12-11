@@ -182,9 +182,8 @@ def _image_card(page, draw, x, y, width, title, image, note="", max_image_height
     note_lines = _wrap(draw, note, width - pad * 2, note_font) if note else []
     if image is None:
         message = unavailable or "This visualization was not saved for this inspection."
-        message_lines = _wrap(draw, message, width - pad * 2, _font(FONT_TABLE))
-        height = 18 + title_height + 12 + len(message_lines) * (FONT_TABLE + 7) + len(note_lines) * (FONT_CAPTION + 6) + 24
-        height = min(height, 120)
+        message_lines = _wrap(draw, message, width - pad * 2, _font(FONT_CAPTION))
+        height = 18 + title_height + 12 + len(message_lines) * (FONT_CAPTION + 6) + len(note_lines) * (FONT_CAPTION + 6) + 24
         box = (x, y, x + width, y + height)
         draw.rounded_rectangle(box, radius=12, fill=WHITE, outline=LINE, width=2)
         _text(draw, (x + pad, y + 14), title, FONT_TABLE, NAVY, True)
