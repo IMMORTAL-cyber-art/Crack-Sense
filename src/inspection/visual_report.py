@@ -29,12 +29,12 @@ GOLD = (255, 248, 231)
 GOLD_LINE = (230, 197, 127)
 
 # Pixel sizes correspond to the target point sizes at the PDF's 160-DPI canvas.
-FONT_TITLE = round(36 * DPI / 72)
-FONT_PAGE = round(26 * DPI / 72)
-FONT_SECTION = round(20 * DPI / 72)
-FONT_BODY = round(16 * DPI / 72)
-FONT_TABLE = round(14 * DPI / 72)
-FONT_CAPTION = round(12 * DPI / 72)
+FONT_TITLE = round(42 * DPI / 72)
+FONT_PAGE = round(30 * DPI / 72)
+FONT_SECTION = round(24 * DPI / 72)
+FONT_BODY = round(20 * DPI / 72)
+FONT_TABLE = round(18 * DPI / 72)
+FONT_CAPTION = round(16 * DPI / 72)
 
 FONT_CANDIDATES = [
     "C:/Windows/Fonts/arial.ttf",
