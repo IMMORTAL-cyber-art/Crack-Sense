@@ -58,7 +58,10 @@ def _font(size: int, bold: bool = False) -> ImageFont.ImageFont:
                 return ImageFont.truetype(path, size=size)
             except OSError:
                 continue
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def _text(draw, xy, value, size=FONT_BODY, color=INK, bold=False):
