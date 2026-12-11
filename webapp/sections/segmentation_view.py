@@ -144,6 +144,13 @@ def render_crack_segmentation(palette: dict[str, str], on_navigate) -> None:
     elif conf is not None:
         st.caption("The displayed model probability score is not calibrated uncertainty.")
 
+    st.markdown("### Grad-CAM Explainability")
+    gc = st.session_state.get("upload_gradcam_overlay") or st.session_state.get("gradcam_overlay")
+    if gc is not None:
+        st.image(gc, caption="Grad-CAM heatmap (classifier attribution; not a crack mask)", width="stretch")
+    else:
+        st.info("Grad-CAM unavailable for this inspection.")
+
     if st.button("Inspect Detailed Measurements", type="primary"):
         on_navigate("Crack Measurements")
 
