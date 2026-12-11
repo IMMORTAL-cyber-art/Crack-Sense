@@ -29,12 +29,12 @@ GOLD = (255, 248, 231)
 GOLD_LINE = (230, 197, 127)
 
 # Pixel sizes correspond to the target point sizes at the PDF's 160-DPI canvas.
-FONT_TITLE = round(27 * DPI / 72)
-FONT_PAGE = round(20 * DPI / 72)
-FONT_SECTION = round(14 * DPI / 72)
-FONT_BODY = round(11 * DPI / 72)
-FONT_TABLE = round(10 * DPI / 72)
-FONT_CAPTION = round(9 * DPI / 72)
+FONT_TITLE = round(24 * DPI / 72)
+FONT_PAGE = round(22 * DPI / 72)
+FONT_SECTION = round(15 * DPI / 72)
+FONT_BODY = round(10 * DPI / 72)
+FONT_TABLE = round(12 * DPI / 72)
+FONT_CAPTION = round(8 * DPI / 72)
 
 FONT_CANDIDATES = [
     "C:/Windows/Fonts/arial.ttf",
@@ -58,7 +58,10 @@ def _font(size: int, bold: bool = False) -> ImageFont.ImageFont:
                 return ImageFont.truetype(path, size=size)
             except OSError:
                 continue
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def _text(draw, xy, value, size=FONT_BODY, color=INK, bold=False):
@@ -179,8 +182,8 @@ def _image_card(page, draw, x, y, width, title, image, note="", max_image_height
     note_lines = _wrap(draw, note, width - pad * 2, note_font) if note else []
     if image is None:
         message = unavailable or "This visualization was not saved for this inspection."
-        message_lines = _wrap(draw, message, width - pad * 2, _font(FONT_TABLE))
-        height = 18 + title_height + 12 + len(message_lines) * (FONT_TABLE + 7) + len(note_lines) * (FONT_CAPTION + 6) + 24
+        message_lines = _wrap(draw, message, width - pad * 2, _font(FONT_CAPTION))
+        height = 18 + title_height + 12 + len(message_lines) * (FONT_CAPTION + 6) + len(note_lines) * (FONT_CAPTION + 6) + 24
         box = (x, y, x + width, y + height)
         draw.rounded_rectangle(box, radius=12, fill=WHITE, outline=LINE, width=2)
         _text(draw, (x + pad, y + 14), title, FONT_TABLE, NAVY, True)
