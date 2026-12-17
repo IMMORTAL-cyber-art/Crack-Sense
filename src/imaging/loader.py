@@ -8,7 +8,7 @@ Supports JPG, JPEG, PNG, BMP, TIFF, TIF, and WEBP uploads/files:
 - Preserves the original image without stretching.
 - Produces an aspect-ratio-preserving letterboxed, normalized tensor for inference.
 - Tags image modality and lighting metadata, attaching clear validation warnings
-  for unvalidated modalities (e.g., Satellite, Thermal, Drone/UAV).
+  for unvalidated modalities (e.g., Thermal).
 """
 
 from __future__ import annotations
@@ -32,10 +32,7 @@ SUPPORTED_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp
 MODALITY_OPTIONS = [
     "Smartphone Photograph",
     "DSLR / Digital Camera",
-    "Drone / UAV Inspection",
-    "Satellite Imagery",
     "Thermal Inspection",
-    "Other / Unspecified",
 ]
 
 LIGHTING_CONDITIONS = [

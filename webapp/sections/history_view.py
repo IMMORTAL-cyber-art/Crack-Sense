@@ -10,8 +10,14 @@ from webapp.utils import get_monitoring_store
 
 def render_inspection_history(palette: dict[str, str], on_navigate) -> None:
     """Render searchable inspection history across structures and NDT logs."""
-    st.markdown('<div class="cs-section-header">Inspection History</div>', unsafe_allow_html=True)
-    st.caption("Browse saved surface inspections, stored images/masks, and session NDT records.")
+    st.markdown(
+        """
+        <div class="cs-page-header">
+            <p class="cs-page-description">Browse saved surface inspections, stored images/masks, and session NDT records.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     store = get_monitoring_store()
     structures = store.list_structures()
@@ -27,7 +33,16 @@ def render_inspection_history(palette: dict[str, str], on_navigate) -> None:
     )
 
     if not records:
-        st.info("No saved surface inspection records match the current filter.")
+        st.markdown(
+            f"""
+            <div class="cs-card" style="text-align: center; padding: 3rem 2rem;">
+                <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📚</div>
+                <div style="font-size: 1rem; font-weight: 500; color: {palette['text']}; margin-bottom: 0.5rem;">No saved inspections</div>
+                <div style="font-size: 0.875rem; color: {palette['text_secondary']};">No saved surface inspection records match the current filter.</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
     else:
         df = pd.DataFrame([
             {
@@ -64,5 +79,5 @@ def render_inspection_history(palette: dict[str, str], on_navigate) -> None:
 
     ndt_records = st.session_state.get("ndt_records", [])
     if ndt_records:
-        st.markdown("### Session NDT Records")
+        st.markdown('<div class="cs-section-header">Session NDT Records</div>', unsafe_allow_html=True)
         st.dataframe(pd.DataFrame(ndt_records), width="stretch", hide_index=True)

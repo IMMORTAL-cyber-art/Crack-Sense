@@ -14,14 +14,17 @@ from src.segmentation.inference import get_unet_checkpoint_status
 
 def render_model_performance(palette: dict[str, str], on_navigate) -> None:
     """Render verified model evaluation & benchmark outputs without fabricated figures."""
-    st.markdown('<div class="cs-section-header">Model Performance &amp; Benchmarking</div>', unsafe_allow_html=True)
-    st.caption(
-        "Shows registered candidate/baseline checkpoint metadata and verified validation-only results. "
-        "Validation metrics are not independent test metrics."
+    st.markdown(
+        """
+        <div class="cs-page-header">
+            <p class="cs-page-description">Registered candidate/baseline checkpoint metadata and verified validation-only results. Validation metrics are not independent test metrics.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     cfg = load_settings()
-    st.markdown("### 1. Selected Candidate and Baseline — CrackUNet")
+    st.markdown('<div class="cs-section-header">1. Selected Candidate and Baseline — CrackUNet</div>', unsafe_allow_html=True)
     unet_status = get_unet_checkpoint_status()
     st.dataframe(pd.DataFrame([unet_status]), width="stretch", hide_index=True)
     model_registry = cfg.get("segmentation_models", {})
@@ -53,8 +56,8 @@ def render_model_performance(palette: dict[str, str], on_navigate) -> None:
 
     st.caption("Candidate and baseline U-Net validation results are recorded separately. U-Net segmentation metrics are pixel-level Dice/IoU; classification metrics below are image-level label metrics and are not directly comparable.")
 
-    st.divider()
-    st.markdown("### 2. Classification Benchmark — 1,000 Images")
+    st.markdown('<div class="cs-divider"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="cs-section-header">2. Classification Benchmark — 1,000 Images</div>', unsafe_allow_html=True)
     st.caption(
         "Image-level crack/non-crack classification. This benchmark uses the supplied 700/150/150 split. "
         "Validation metrics drove checkpoint/model selection; the held-out test set was evaluated once afterward."
@@ -87,7 +90,7 @@ def render_model_performance(palette: dict[str, str], on_navigate) -> None:
         "Test results did not affect selection."
     )
 
-    st.markdown("#### Validation results and checkpoint selection")
+    st.markdown('<div class="cs-subsection-header">Validation results and checkpoint selection</div>', unsafe_allow_html=True)
     st.caption("Validation metrics are image-level results on 150 validation images. Training loss is shown at that model's best-validation-loss epoch.")
     validation_rows = []
     for result in benchmark["results"]:
@@ -112,7 +115,7 @@ def render_model_performance(palette: dict[str, str], on_navigate) -> None:
         })
     st.dataframe(pd.DataFrame(validation_rows), width="stretch", hide_index=True)
 
-    st.markdown("#### Final held-out test results")
+    st.markdown('<div class="cs-subsection-header">Final held-out test results</div>', unsafe_allow_html=True)
     st.caption("These are final independent test metrics on 150 images per model. They are reported for transparency and were not used to tune or select a model.")
     test_rows = []
     for result in benchmark["results"]:
@@ -150,7 +153,7 @@ def render_model_performance(palette: dict[str, str], on_navigate) -> None:
                 "train_loss": "Training loss", "validation_loss": "Validation loss"
             }))
 
-    st.markdown("#### How to read the classification metrics")
+    st.markdown('<div class="cs-subsection-header">How to read the classification metrics</div>', unsafe_allow_html=True)
     st.markdown(
         "- **Accuracy** is the share of all images classified correctly.\n"
         "- **Precision** is the share of images predicted as cracked that are truly cracked; lower precision means more false crack alarms.\n"

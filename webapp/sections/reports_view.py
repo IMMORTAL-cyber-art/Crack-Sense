@@ -73,8 +73,14 @@ def _saved_report_payload(record: dict, structure: dict, evidence: dict) -> dict
 
 def render_reports(palette: dict[str, str], on_navigate) -> None:
     """Render professional reports exclusively from saved inspection records."""
-    st.markdown('<div class="cs-section-header">Visual Concrete Crack Inspection Reports</div>', unsafe_allow_html=True)
-    st.caption("Select a saved inspection to review its archived image, mask, model evidence and measurements. Opening a report never reruns segmentation.")
+    st.markdown(
+        """
+        <div class="cs-page-header">
+            <p class="cs-page-description">Select a saved inspection to review its archived image, mask, model evidence and measurements. Opening a report never reruns segmentation.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     store = get_monitoring_store()
     records = store.list_inspections()
@@ -101,7 +107,7 @@ def render_reports(palette: dict[str, str], on_navigate) -> None:
     evidence = store.load_inspection_report_assets(record)
     payload = _saved_report_payload(record, structure, evidence)
 
-    st.markdown("### Inspection summary")
+    st.markdown('<div class="cs-section-header">Inspection Summary</div>', unsafe_allow_html=True)
     st.write(f"**{structure.get('name') or record.get('structure_id') or 'Structure not recorded'}** · {record.get('inspection_location') or 'Location not recorded'}")
     st.write(f"Inspection **{chosen_id}** · {record.get('inspection_date') or 'Date/time not recorded'}")
     preview_cols = st.columns(2)
@@ -134,7 +140,7 @@ def render_reports(palette: dict[str, str], on_navigate) -> None:
         ("Maximum width", metrics.get("max_crack_width_px"), "px"),
         ("Crack count", metrics.get("crack_count"), ""),
     ]
-    st.markdown("### Saved measurements")
+    st.markdown('<div class="cs-section-header">Saved Measurements</div>', unsafe_allow_html=True)
     st.dataframe(
         [{"Measurement": label, "Saved value": "Not recorded" if value is None else f"{value} {unit}".strip()} for label, value, unit in metric_rows],
         hide_index=True,
@@ -149,7 +155,7 @@ def render_reports(palette: dict[str, str], on_navigate) -> None:
     with st.expander("Text report preview", expanded=False):
         st.markdown(md_report)
 
-    st.markdown("### Generate or reopen PDF")
+    st.markdown('<div class="cs-section-header">Generate or Reopen PDF</div>', unsafe_allow_html=True)
     if st.button("Generate & Download Report (no permanent save)", type="primary", key="generate_visual_report"):
         try:
             gc = st.session_state.get("upload_gradcam_overlay") or st.session_state.get("gradcam_overlay")
@@ -167,7 +173,7 @@ def render_reports(palette: dict[str, str], on_navigate) -> None:
     if pdf_bytes:
         st.download_button("Download PDF report", data=pdf_bytes, file_name=st.session_state.get("visual_report_pdf_name","report.pdf"), mime="application/pdf")
 
-    st.markdown("### Save Inspection (local archive)")
+    st.markdown('<div class="cs-section-header">Save Inspection (Local Archive)</div>', unsafe_allow_html=True)
     st.caption("Downloads a complete local copy. No permanent cloud history is created.")
     if st.button("Save Inspection (download ZIP)", key="save_inspection_zip"):
         try:
@@ -196,7 +202,7 @@ def render_reports(palette: dict[str, str], on_navigate) -> None:
     if zip_bytes:
         st.download_button("Download inspection ZIP", data=zip_bytes, file_name=st.session_state.get("inspection_zip_name","inspection.zip"), mime="application/zip")
 
-    st.markdown("### Delete session entry")
+    st.markdown('<div class="cs-section-header">Delete Session Entry</div>', unsafe_allow_html=True)
     if st.button("Delete this session inspection", key="delete_session_entry"):
         store.delete_inspection(chosen_id)
         st.session_state.pop("visual_report_pdf_bytes", None)
