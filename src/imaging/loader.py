@@ -32,7 +32,6 @@ SUPPORTED_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp
 MODALITY_OPTIONS = [
     "Smartphone Photograph",
     "DSLR / Digital Camera",
-    "Thermal Inspection",
 ]
 
 LIGHTING_CONDITIONS = [
