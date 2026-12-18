@@ -85,9 +85,21 @@
         "validated_for_rgb_model": true,
         "warning": null
       },
+      "Drone / UAV Inspection": {
+        "validated_for_rgb_model": false,
+        "warning": "Drone/UAV imagery varies in altitude, lens distortion, and motion blur. Provide Ground Sample Distance (GSD) calibration for physical measurements and verify fine hairline cracks manually."
+      },
+      "Satellite Imagery": {
+        "validated_for_rgb_model": false,
+        "warning": "LIMITATION: Standard concrete crack models are NOT trained or validated on satellite imagery. Satellite spatial resolution typically cannot resolve individual mm-scale surface cracks."
+      },
       "Thermal Inspection": {
         "validated_for_rgb_model": false,
         "warning": "LIMITATION: Thermal/infrared imagery is NOT validated for RGB-trained concrete crack models. Thermal anomalies reflect temperature gradients, not necessarily surface crack geometry."
+      },
+      "Other / Unspecified": {
+        "validated_for_rgb_model": false,
+        "warning": "Image source modality is unspecified. Verify lighting, scale calibration, and domain suitability before relying on measurements."
       }
     }
   },
