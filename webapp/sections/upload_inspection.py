@@ -13,8 +13,8 @@ from src.imaging import (
     ImageValidationError,
     load_and_validate_image,
 )
+from webapp.sections.gradcam_results import render_gradcam_results
 from webapp.utils import (
-    blend_gradcam_overlay,
     is_torchvision_available,
     load_sample_catalog,
     run_classification_and_gradcam,
@@ -370,7 +370,11 @@ def render_upload_and_inspection(palette: dict[str, str], on_navigate) -> None:
                 if st.button(f"Run {sel_model} + Grad-CAM", disabled=not checkpoint_ready or loaded.modality == "Thermal Inspection", use_container_width=True, key="run_ref_cls_btn"):
                     try:
                         with st.spinner(f"Running {sel_model} inference and Grad-CAM..."):
-                            payload = run_classification_and_gradcam(loaded.original_image, model_name=sel_model)
+                            payload = run_classification_and_gradcam(
+                                loaded.original_image,
+                                model_name=sel_model,
+                                require_gradcam=False,
+                            )
                         cache = st.session_state.get("analysis_cache", {})
                         cache_key = f"{loaded.sha256}::{sel_model}"
                         cache[cache_key] = payload
@@ -379,7 +383,12 @@ def render_upload_and_inspection(palette: dict[str, str], on_navigate) -> None:
                         st.session_state["active_model"] = sel_model
                         st.rerun()
                     except Exception as exc:
-                        st.error(f"Classifier inference failed for {sel_model}: {exc}")
+                        failed_key = f"{loaded.sha256}::{sel_model}"
+                        cache = st.session_state.get("analysis_cache", {})
+                        cache.pop(failed_key, None)
+                        st.session_state["analysis_cache"] = cache
+                        st.session_state.pop("current_analysis_key", None)
+                        st.error(f"Classification failed for {sel_model}: {exc}")
 
             # Display results if available (never for thermal images: RGB output is not thermal detection)
             cache_key = f"{loaded.sha256}::{sel_model}"
@@ -432,21 +441,9 @@ def render_upload_and_inspection(palette: dict[str, str], on_navigate) -> None:
                 st.caption(f"Completed at {active_payload['computed_at']} | Prediction output separated from verified ground-truth label.")
 
                 # Grad-CAM Visualization
-                st.markdown('<div class="cs-subsection-header">Grad-CAM Visualization</div>', unsafe_allow_html=True)
-                st.caption("Adjust opacity: 0% = Original, 50% = Equal blend, 100% = Full heatmap")
-                
-                opacity = st.slider("Overlay Opacity (%)", 0, 100, 45, key="upload_gradcam_opacity")
-                overlay = blend_gradcam_overlay(loaded.original_image, active_payload["gradcam_result"]["heatmap_image"], opacity)
-                
-                g1, g2, g3 = st.columns(3)
-                with g1:
-                    st.image(loaded.original_image, caption="Original (0%)", width="stretch")
-                with g2:
-                    st.image(active_payload["gradcam_result"]["heatmap_image"], caption=f"{sel_model} Grad-CAM (100%)", width="stretch")
-                with g3:
-                    st.image(overlay, caption=f"Overlay ({opacity}%)", width="stretch")
-
-                st.caption(
-                    "Grad-CAM highlights classification-attribution regions for the selected classifier. "
-                    "It is NOT a pixel-level crack mask and is distinct from U-Net segmentation output."
+                render_gradcam_results(
+                    active_payload,
+                    analysis_image=loaded.original_image,
+                    display_image=loaded.source_image,
+                    model_name=sel_model,
                 )

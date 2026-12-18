@@ -318,7 +318,9 @@ def render_crack_segmentation(palette: dict[str, str], on_navigate) -> None:
     if active_hash:
         for key, payload in cache.items():
             if key.startswith(active_hash + "::"):
-                gc = payload.get("gradcam_result", {}).get("heatmap_image")
+                gradcam_result = payload.get("gradcam_result")
+                if isinstance(gradcam_result, dict):
+                    gc = gradcam_result.get("heatmap_image")
                 break
     if gc is None:
         gc = st.session_state.get("upload_gradcam_overlay") or st.session_state.get("gradcam_overlay")

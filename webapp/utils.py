@@ -175,8 +175,14 @@ def get_monitoring_store() -> MonitoringStore:
 def run_classification_and_gradcam(
     image: Image.Image,
     model_name: str,
+    require_gradcam: bool = True,
 ) -> dict[str, Any]:
-    """Execute actual model classification and Grad-CAM generation with timing."""
+    """Execute actual model classification and Grad-CAM generation with timing.
+
+    When ``require_gradcam`` is False, classification still runs if Grad-CAM
+    fails; the returned payload then contains ``gradcam_result=None`` and a
+    ``gradcam_error`` string so the UI can decline to show a heatmap.
+    """
     import time
 
     t0 = time.perf_counter()
@@ -184,12 +190,20 @@ def run_classification_and_gradcam(
     infer_ms = (time.perf_counter() - t0) * 1000.0
 
     t1 = time.perf_counter()
-    gradcam_result = generate_gradcam(image, model_name=model_name)
+    gradcam_error = None
+    try:
+        gradcam_result = generate_gradcam(image, model_name=model_name)
+    except Exception as exc:
+        gradcam_result = None
+        gradcam_error = f"{type(exc).__name__}: {exc}"
+        if require_gradcam:
+            raise RuntimeError(f"Grad-CAM generation failed: {gradcam_error}") from exc
     gradcam_ms = (time.perf_counter() - t1) * 1000.0
 
     return {
         "prediction_result": prediction_result,
         "gradcam_result": gradcam_result,
+        "gradcam_error": gradcam_error,
         "inference_ms": round(infer_ms, 1),
         "gradcam_ms": round(gradcam_ms, 1),
         "computed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
