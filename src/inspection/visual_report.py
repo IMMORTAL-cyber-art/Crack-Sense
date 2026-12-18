@@ -189,8 +189,8 @@ def _image_card(page, draw, x, y, width, title, image, note="", max_image_height
         _text(draw, (x + pad, y + 14), title, FONT_TABLE, NAVY, True)
         message_y = y + 18 + title_height
         for line in message_lines:
-            _text(draw, (x + pad, message_y), line, FONT_TABLE, MUTED)
-            message_y += FONT_TABLE + 7
+            _text(draw, (x + pad, message_y), line, FONT_CAPTION, MUTED)
+            message_y += FONT_CAPTION + 6
         for line in note_lines:
             _text(draw, (x + pad, message_y + 3), line, FONT_CAPTION, MUTED)
             message_y += FONT_CAPTION + 6
