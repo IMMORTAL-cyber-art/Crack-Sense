@@ -1,5 +1,5 @@
-
 """
+
 Grad-CAM explainability for Crack Sense.
 
 Supports:
@@ -39,6 +39,18 @@ def get_target_layer(model, model_name):
     raise ValueError(f"Unsupported model for Grad-CAM: {model_name}")
 
 
+def get_target_layer_name(model_name):
+    """Return a human-readable description of the Grad-CAM target layer."""
+
+    if model_name == "ResNet-50":
+        return "model.layer4[-1] (final residual bottleneck block)"
+    if model_name == "MobileNetV2":
+        return "model.features[-1] (final 1x1 inverted-residual conv)"
+    if model_name == "EfficientNet-B0":
+        return "model.features[-1] (final MBConv stage conv)"
+    raise ValueError(f"Unsupported model for Grad-CAM: {model_name}")
+
+
 def generate_gradcam(image, model_name="ResNet-50"):
     """
     Generate a Grad-CAM heatmap and overlay for an input image.
@@ -48,6 +60,8 @@ def generate_gradcam(image, model_name="ResNet-50"):
         confidence: prediction confidence percentage
         heatmap_image: coloured Grad-CAM heatmap as PIL image
         overlay_image: heatmap blended with original image as PIL image
+        cam_normalized: normalized CAM (float32, shape H×W, range [0, 1])
+        target_layer: human-readable target layer description
     """
 
     if isinstance(image, Image.Image):
@@ -138,14 +152,20 @@ def generate_gradcam(image, model_name="ResNet-50"):
 
         cam = cam.detach().cpu().numpy()
 
+        if not np.isfinite(cam).all():
+            raise RuntimeError("Grad-CAM produced non-finite feature values; no heatmap is displayed.")
+
         # Normalize heatmap to [0, 1].
         cam_min = float(cam.min())
         cam_max = float(cam.max())
 
-        if cam_max - cam_min > 1e-8:
-            cam = (cam - cam_min) / (cam_max - cam_min)
-        else:
-            cam = np.zeros_like(cam, dtype=np.float32)
+        if cam_max - cam_min <= 1e-8:
+            raise RuntimeError(
+                "Grad-CAM feature map is constant; no meaningful heatmap is available."
+            )
+
+        cam_normalized = ((cam - cam_min) / (cam_max - cam_min)).astype(np.float32)
+        cam = cam_normalized
 
         cam_uint8 = np.uint8(
             np.clip(cam * 255, 0, 255)
@@ -192,6 +212,8 @@ def generate_gradcam(image, model_name="ResNet-50"):
             "confidence": confidence,
             "heatmap_image": Image.fromarray(heatmap_rgb),
             "overlay_image": Image.fromarray(overlay),
+            "cam_normalized": cam_normalized,
+            "target_layer": get_target_layer_name(model_name),
             "model_name": model_name,
         }
 
