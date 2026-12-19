@@ -247,6 +247,15 @@ def render_upload_and_inspection(palette: dict[str, str], on_navigate) -> None:
     st.session_state["active_image_hash"] = loaded.sha256
     st.session_state["active_image_meta"] = meta
 
+    # Clear stale Grad-CAM results for previously uploaded images so only the
+    # active image's attribution is accessible across navigation.
+    _new_hash = loaded.sha256
+    _cache = st.session_state.get("analysis_cache", {})
+    _stale_keys = [k for k in _cache if not k.startswith(_new_hash + "::")]
+    for _k in _stale_keys:
+        del _cache[_k]
+    st.session_state["analysis_cache"] = _cache
+
     # Display modality warnings
     for w in loaded.modality_warnings:
         st.warning(w)

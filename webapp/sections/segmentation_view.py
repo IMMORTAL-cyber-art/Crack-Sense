@@ -12,6 +12,7 @@ import streamlit as st
 from src.config import load_settings
 from src.segmentation.inference import get_unet_checkpoint_status, predict_crack_mask
 from src.segmentation.measurements import quantify_crack_mask, render_segmentation_overlay
+from webapp.sections.gradcam_results import render_gradcam_results
 from webapp.sections.upload_inspection import render_thermal_validation_status
 
 
@@ -198,6 +199,33 @@ def render_crack_segmentation(palette: dict[str, str], on_navigate) -> None:
 
     st.markdown('<div class="cs-divider"></div>', unsafe_allow_html=True)
 
+    # Grad-CAM classifier attribution (independent of U-Net segmentation results).
+    # Always accessible when an inspection image is active; never derived from U-Net output.
+    st.markdown('<div class="cs-section-header">Grad-CAM (Classifier Attribution)</div>', unsafe_allow_html=True)
+
+    _cache = st.session_state.get("analysis_cache", {})
+    _active_hash = st.session_state.get("active_image_hash")
+    _active_model = st.session_state.get("active_model")
+    _gradcam_payload = None
+    if _active_hash and _active_model:
+        for _key, _payload in _cache.items():
+            if _key.startswith(_active_hash + "::") and _key.endswith("::" + _active_model):
+                _gradcam_payload = _payload
+                break
+
+    if _gradcam_payload is not None:
+        render_gradcam_results(
+            _gradcam_payload,
+            analysis_image=image,
+            display_image=image,
+            model_name=_active_model,
+        )
+    else:
+        st.info(
+            "No Grad-CAM attribution available for this image. "
+            "Open the **Image Upload** section and run **Classifier + Grad-CAM** to generate one."
+        )
+
     # Results Display
     seg = st.session_state.get("active_segmentation")
     if (
@@ -308,27 +336,6 @@ def render_crack_segmentation(palette: dict[str, str], on_navigate) -> None:
         st.caption(seg["confidence_visualization_label"])
     elif conf is not None:
         st.caption("Probability scores are not calibrated uncertainty estimates.")
-
-    # Grad-CAM if available
-    st.markdown('<div class="cs-section-header">Grad-CAM (Classifier Attribution)</div>', unsafe_allow_html=True)
-    
-    gc = None
-    cache = st.session_state.get("analysis_cache", {})
-    active_hash = st.session_state.get("active_image_hash")
-    if active_hash:
-        for key, payload in cache.items():
-            if key.startswith(active_hash + "::"):
-                gradcam_result = payload.get("gradcam_result")
-                if isinstance(gradcam_result, dict):
-                    gc = gradcam_result.get("heatmap_image")
-                break
-    if gc is None:
-        gc = st.session_state.get("upload_gradcam_overlay") or st.session_state.get("gradcam_overlay")
-    
-    if gc is not None:
-        st.image(gc, caption="Grad-CAM heatmap (classifier attribution; not a crack mask)", width="stretch")
-    else:
-        st.info("Grad-CAM unavailable. Run classification in Image Upload section to generate.")
 
     st.markdown('<div class="cs-divider"></div>', unsafe_allow_html=True)
 
