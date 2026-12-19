@@ -420,5 +420,106 @@ class TestStreamlitClassificationPage(unittest.TestCase):
         )
 
 
+@unittest.skipUnless(
+    HAS_TORCH and HAS_TORCHVISION and HAS_APPTEST and HAS_APP_DEPS and _resnet_available(),
+    "Streamlit AppTest/torch/checkpoints required",
+)
+class TestGradCamNavigation(unittest.TestCase):
+    """Tests for Grad-CAM persistence across navigation between Upload and Segmentation."""
+
+    def _navigate_to_upload(self, app: object) -> None:
+        nav_btn = next(b for b in app.button if b.key == "cs_nav_Image Upload and Inspection")
+        nav_btn.click()
+        app.run()
+        self.assertEqual(list(app.exception), [])
+
+    def _upload_image(self, app: object, image_path: Path) -> None:
+        uploader = next(u for u in app.file_uploader if u.key == "upload_file_widget")
+        uploader.set_value((image_path.name, image_path.read_bytes(), "image/jpeg"))
+        app.run()
+        self.assertEqual(list(app.exception), [])
+
+    def _run_gradcam(self, app: object, model: str = "ResNet-50") -> None:
+        model_select = next(s for s in app.selectbox if s.key == "cls_ref_model")
+        model_select.set_value(model)
+        app.run()
+        self.assertEqual(list(app.exception), [])
+        run_btn = next(b for b in app.button if b.label == f"Run {model} + Grad-CAM")
+        run_btn.click()
+        app.run()
+        self.assertEqual(list(app.exception), [])
+
+    def _navigate_to_segmentation(self, app: object) -> None:
+        seg_btn = next(b for b in app.button if b.key == "cs_nav_Crack Segmentation")
+        seg_btn.click()
+        app.run()
+        self.assertEqual(list(app.exception), [])
+
+    def _assert_gradcam_on_segmentation(self, app: object) -> None:
+        captions = [cap for item in app.image for cap in item.captions]
+        self.assertTrue(any("Grad-CAM Heatmap" in caption for caption in captions))
+        self.assertTrue(any("Grad-CAM Overlay" in caption for caption in captions))
+        self.assertTrue(any("Original Image" in caption for caption in captions))
+        errors = [str(e) for e in app.error]
+        self.assertEqual([], errors)
+
+    def _assert_no_gradcam_on_segmentation(self, app: object) -> None:
+        captions = [cap for item in app.image for cap in item.captions]
+        self.assertFalse(any("Grad-CAM Heatmap" in caption for caption in captions))
+        self.assertFalse(any("Grad-CAM Overlay" in caption for caption in captions))
+        info_messages = [i.value for i in app.info]
+        self.assertTrue(
+            any("No Grad-CAM attribution available" in msg for msg in info_messages),
+            f"Expected instruction message, got info messages: {info_messages}",
+        )
+
+    def test_gradcam_persists_on_segmentation_after_upload(self):
+        if not CRACKED.is_file():
+            self.skipTest("sample images unavailable")
+
+        app = AppTest.from_file(str(PROJECT_ROOT / "webapp" / "app.py"), default_timeout=300).run()
+        self._navigate_to_upload(app)
+        self._upload_image(app, CRACKED)
+        self._run_gradcam(app, "ResNet-50")
+
+        # Verify Grad-CAM is shown on Upload page before navigation
+        captions = [cap for item in app.image for cap in item.captions]
+        self.assertTrue(any("Grad-CAM Heatmap" in caption for caption in captions))
+
+        # Navigate to Segmentation: Grad-CAM should still be accessible
+        self._navigate_to_segmentation(app)
+        self._assert_gradcam_on_segmentation(app)
+
+    def test_segmentation_shows_instruction_when_no_gradcam(self):
+        if not CRACKED.is_file():
+            self.skipTest("sample images unavailable")
+
+        app = AppTest.from_file(str(PROJECT_ROOT / "webapp" / "app.py"), default_timeout=300).run()
+        self._navigate_to_upload(app)
+        self._upload_image(app, CRACKED)
+        # Do NOT run Grad-CAM
+
+        self._navigate_to_segmentation(app)
+        self._assert_no_gradcam_on_segmentation(app)
+
+    def test_stale_gradcam_cleared_when_different_image_uploaded(self):
+        if not CRACKED.is_file() or not UNCRACKED.is_file():
+            self.skipTest("sample images unavailable")
+
+        app = AppTest.from_file(str(PROJECT_ROOT / "webapp" / "app.py"), default_timeout=300).run()
+        self._navigate_to_upload(app)
+        self._upload_image(app, CRACKED)
+        self._run_gradcam(app, "ResNet-50")
+
+        # Upload a different image: stale Grad-CAM for the first image should be cleared
+        self._upload_image(app, UNCRACKED)
+        app.run()
+        self.assertEqual(list(app.exception), [])
+
+        # Navigate to Segmentation: no Grad-CAM for the new image yet
+        self._navigate_to_segmentation(app)
+        self._assert_no_gradcam_on_segmentation(app)
+
+
 if __name__ == "__main__":
     unittest.main()
