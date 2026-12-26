@@ -29,7 +29,7 @@ def render_model_performance(palette: dict[str, str], on_navigate) -> None:
     st.dataframe(pd.DataFrame([unet_status]), width="stretch", hide_index=True)
     model_registry = cfg.get("segmentation_models", {})
     registered_rows = []
-    for registry_name in ("candidate", "baseline"):
+    for registry_name in ("candidate", "baseline", "dataset_1695"):
         entry = model_registry.get(registry_name)
         if not entry:
             continue

@@ -44,6 +44,28 @@
         "recall": 0.681683
       },
       "test_metrics": null
+    },
+    "dataset_1695": {
+      "model_version": "CrackUNet-v2-384",
+      "checkpoint": "outputs/checkpoints/unet_v2_dataset1695_384_best.pth",
+      "role": "Dataset 1695 candidate",
+      "input_size": [384, 384],
+      "best_epoch": 13,
+      "post_processing": {
+        "probability_threshold": 0.6,
+        "min_connected_component_area_px": 500,
+        "ground_truth_mask_threshold": 128
+      },
+      "validation_metrics": {
+        "scope": "validation-only; original-image resolution",
+        "dice": 0.638303
+      },
+      "test_metrics": {
+        "dice": 0.612307,
+        "iou": 0.441241,
+        "precision": 0.647524,
+        "recall": 0.580723
+      }
     }
   },
   "classification_benchmark": {

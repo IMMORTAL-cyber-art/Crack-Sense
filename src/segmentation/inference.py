@@ -8,6 +8,8 @@ always matches training configuration without distorting crack geometry.
 
 from __future__ import annotations
 
+import hashlib
+import os
 from functools import lru_cache
 from pathlib import Path
 import math
@@ -23,6 +25,125 @@ from src.config import load_settings, resolve_project_path
 from src.imaging.loader import _normalize_array_to_uint8_rgb, prepare_inference_tensor, unpad_and_resize_mask
 from src.segmentation.measurements import quantify_crack_mask, render_segmentation_overlay
 from src.segmentation.unet import CrackUNet, DEFAULT_UNET_CHECKPOINT, is_segmentation_available
+
+# Configurable GitHub Release base URL for missing U-Net checkpoints (env or Streamlit secrets).
+DEFAULT_RELEASE_BASE_URL = os.environ.get("CRACKSENSE_RELEASE_BASE_URL", "").strip().rstrip("/")
+
+# Registry of the three U-Net checkpoints that may be hosted via GitHub Releases.
+UNET_CHECKPOINT_REGISTRY: dict[str, dict[str, Any]] = {
+    "unet_fresh_concrete_v1_best.pth": {
+        "role": "baseline",
+        "release_asset": "unet_fresh_concrete_v1_best.pth",
+        "url_env": "CRACKSENSE_UNET_URL_V1",
+    },
+    "unet_fresh_concrete_v2_384_best.pth": {
+        "role": "candidate",
+        "release_asset": "unet_fresh_concrete_v2_384_best.pth",
+        "url_env": "CRACKSENSE_UNET_URL_V2",
+    },
+    "unet_v2_dataset1695_384_best.pth": {
+        "role": "dataset_1695",
+        "release_asset": "unet_v2_dataset1695_384_best.pth",
+        "url_env": "CRACKSENSE_UNET_URL_DATASET1695",
+    },
+}
+
+
+def _resolve_unet_release_url(checkpoint_path: Path) -> str:
+    """Resolve optional remote URL for a U-Net checkpoint from env/Streamlit secrets."""
+    name = checkpoint_path.name
+    cfg = UNET_CHECKPOINT_REGISTRY.get(name, {})
+    url_env = cfg.get("url_env", "")
+    if url_env and os.environ.get(url_env):
+        return os.environ[url_env].strip()
+    base_url = DEFAULT_RELEASE_BASE_URL
+    if not base_url:
+        try:
+            import streamlit as st
+
+            if "CRACKSENSE_RELEASE_BASE_URL" in st.secrets:
+                base_url = str(st.secrets["CRACKSENSE_RELEASE_BASE_URL"]).strip().rstrip("/")
+            elif url_env and url_env in st.secrets:
+                return str(st.secrets[url_env]).strip()
+        except Exception:
+            pass
+    asset = cfg.get("release_asset", name)
+    if base_url and asset:
+        return f"{base_url}/{asset}"
+    return ""
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def ensure_unet_checkpoint(checkpoint_path: str | Path | None = None) -> Path:
+    """Ensure the U-Net checkpoint exists locally; download + SHA256-verify if missing."""
+    settings = load_settings()
+    ckpt = Path(checkpoint_path) if checkpoint_path else resolve_project_path(settings["paths"]["unet_checkpoint"])
+    if ckpt.is_file() and ckpt.stat().st_size > 0:
+        return ckpt
+
+    download_url = _resolve_unet_release_url(ckpt)
+    if not download_url:
+        raise FileNotFoundError(
+            f"U-Net checkpoint not found: {ckpt}\n"
+            "Place the trained .pth file under outputs/checkpoints/ or configure "
+            "CRACKSENSE_RELEASE_BASE_URL in Streamlit Cloud Secrets."
+        )
+
+    ckpt.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = ckpt.with_suffix(".pth.tmp")
+    try:
+        import requests
+
+        with requests.get(download_url, stream=True, timeout=600, allow_redirects=True) as resp:
+            resp.raise_for_status()
+            with open(tmp_path, "wb") as f:
+                for chunk in resp.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        f.write(chunk)
+        if not tmp_path.exists() or tmp_path.stat().st_size == 0:
+            raise RuntimeError(f"Downloaded U-Net checkpoint is empty: {ckpt}")
+        # Optional SHA256 verification (env: CRACKSENSE_UNET_SHA256_<STEM_UPPER>)
+        expected = os.environ.get(f"CRACKSENSE_UNET_SHA256_{ckpt.stem.upper().replace('-', '_')}", "").strip().lower()
+        if expected:
+            actual = _sha256_file(tmp_path)
+            if actual != expected:
+                raise RuntimeError(
+                    f"SHA256 mismatch for {ckpt.name}: expected {expected}, got {actual}"
+                )
+        os.replace(tmp_path, ckpt)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+    return ckpt
+
+
+def get_unet_checkpoint_source_status(checkpoint_path: str | Path | None = None) -> dict[str, Any]:
+    """Non-mutating status of local file vs configured GitHub Release URL."""
+    settings = load_settings()
+    ckpt = Path(checkpoint_path) if checkpoint_path else resolve_project_path(settings["paths"]["unet_checkpoint"])
+    if ckpt.is_file() and ckpt.stat().st_size > 0:
+        return {
+            "status": "local",
+            "available_locally": True,
+            "release_configured": bool(_resolve_unet_release_url(ckpt)),
+            "size_mb": round(ckpt.stat().st_size / (1024 * 1024), 2),
+            "sha256": _sha256_file(ckpt),
+        }
+    has_url = bool(_resolve_unet_release_url(ckpt))
+    return {
+        "status": "release" if has_url else "missing",
+        "available_locally": False,
+        "release_configured": has_url,
+        "size_mb": 0.0,
+        "sha256": None,
+    }
 
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -85,7 +206,7 @@ def load_unet_model(checkpoint_path: str | Path | None = None) -> tuple[CrackUNe
     """Load trained CrackUNet checkpoint once and cache in memory."""
     settings = load_settings()
     unet_cfg = settings["unet"]
-    ckpt_path = Path(checkpoint_path) if checkpoint_path else resolve_project_path(settings["paths"]["unet_checkpoint"])
+    ckpt_path = ensure_unet_checkpoint(checkpoint_path)
 
     if not is_segmentation_available(ckpt_path):
         raise FileNotFoundError(
